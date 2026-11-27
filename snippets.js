@@ -1,0 +1,582 @@
+export const snippets = [
+  {
+    id: "aurora-gradient",
+    title: "Aurora Gradient",
+    description: "ブルーとピンクがゆっくり溶け合う、オーロラの背景。",
+    category: "background",
+    html: `<div class="aurora" aria-hidden="true">
+  <div class="aurora__lights"></div>
+</div>`,
+    css: `.aurora {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #1b0873;
+}
+
+.aurora__lights {
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(ellipse at 61% 44%, #f195ff 0%, #cf38ed 17%, transparent 44%),
+    radial-gradient(ellipse at 69% 65%, #4158fc 0%, #2913ce 25%, transparent 58%),
+    radial-gradient(ellipse at 29% 35%, #8e64ff 0%, #4b26ea 26%, transparent 56%),
+    #17065a;
+  filter: blur(clamp(12px, 5vw, 52px));
+  animation: aurora-drift 11s ease-in-out infinite alternate;
+}
+
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .19;
+  background: repeating-linear-gradient(119deg, transparent 0 2px, #fff2 3px 4px);
+}
+
+@keyframes aurora-drift {
+  from { transform: translate(-4%, 2%) rotate(-9deg) scale(1.03); }
+  to { transform: translate(5%, -3%) rotate(10deg) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__lights { animation: none; }
+}`,
+    js: "",
+  },
+  {
+    id: "neon-button",
+    title: "Neon Button",
+    description: "発光するラインとホバーエフェクトを備えたボタン。",
+    category: "button",
+    html: `<div class="neon-stage">
+  <button class="neon-button" type="button">
+    GET STARTED <span aria-hidden="true">→</span>
+  </button>
+</div>`,
+    css: `.neon-stage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at center, #28451c55, transparent 70%),
+    repeating-linear-gradient(0deg, #9fff6b0c 0 1px, transparent 1px 21px),
+    repeating-linear-gradient(90deg, #9fff6b0c 0 1px, transparent 1px 21px),
+    #071007;
+}
+
+.neon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 18px;
+  border: 1px solid #a1fa71;
+  border-radius: 5px;
+  background: #091607;
+  box-shadow: 0 0 18px #7fff6236, inset 0 0 12px #7fff621f;
+  color: #baff94;
+  cursor: pointer;
+  font: 700 11px/1.2 ui-monospace, monospace;
+  letter-spacing: .13em;
+  text-shadow: 0 0 8px #a3ff6ba8;
+  transition: color .2s, background .2s, box-shadow .2s;
+}
+
+.neon-button span {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.neon-button:hover {
+  color: #071007;
+  background: #a1fa71;
+  box-shadow: 0 0 32px #7fff6294;
+  text-shadow: none;
+}
+
+.neon-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}`,
+    js: "",
+  },
+  {
+    id: "orbital-loader",
+    title: "Orbital Loader",
+    description: "青い光の軌道が回る、待機中のインジケーター。",
+    category: "loading",
+    html: `<div class="orbital-stage">
+  <div class="orbital-loader" role="status" aria-label="読み込み中">
+    <span class="orbit"></span>
+    <span class="orbit"></span>
+    <span class="orbit"></span>
+    <span class="orbit-core"></span>
+  </div>
+</div>`,
+    css: `.orbital-stage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at center, #1762d32c, transparent 65%),
+    repeating-linear-gradient(0deg, #71abff12 0 1px, transparent 1px 21px),
+    repeating-linear-gradient(90deg, #71abff12 0 1px, transparent 1px 21px),
+    #080f25;
+}
+
+.orbital-loader {
+  display: grid;
+  position: relative;
+  width: clamp(74px, 68vh, 190px);
+  aspect-ratio: 1;
+  place-items: center;
+  animation: orbital-spin 9s linear infinite;
+}
+
+.orbit {
+  position: absolute;
+  width: 100%;
+  height: 43%;
+  border: 1px solid #4f9bff;
+  border-right-color: #a4ecff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #4b87ff66, inset 0 0 6px #387dff66;
+  transform: rotate(var(--tilt));
+}
+
+.orbit:nth-child(1) { --tilt: -17deg; }
+.orbit:nth-child(2) { --tilt: 43deg; }
+.orbit:nth-child(3) { --tilt: 103deg; }
+
+.orbit-core {
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dcfdff;
+  box-shadow: 0 0 8px #aafdff, 0 0 24px 6px #138fff, 0 0 35px #138fff;
+  animation: orbital-pulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes orbital-spin { to { transform: rotate(1turn); } }
+@keyframes orbital-pulse { to { transform: scale(1.36); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbital-loader, .orbit-core { animation: none; }
+}`,
+    js: "",
+  },
+  {
+    id: "particle-wave",
+    title: "Particle Wave",
+    description: "Canvas上で奥行きのある粒子の波を描くアニメーション。",
+    category: "animation",
+    html: `<canvas class="particle-wave" aria-hidden="true"></canvas>`,
+    css: `.particle-wave {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 100%, #191239 0%, #0a0818 63%, #080713 100%);
+}`,
+    js: `const canvas = document.querySelector(".particle-wave");
+const context = canvas.getContext("2d");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let width;
+let height;
+let frame;
+
+function draw(time) {
+  context.clearRect(0, 0, width, height);
+  const phase = time * .0018;
+
+  for (let row = 0; row < 15; row++) {
+    const depth = row / 14;
+    const spread = width * (.009 + depth * .023);
+    const amplitude = height * (.11 + depth * .09);
+
+    for (let column = -20; column <= 20; column++) {
+      const x = width * .5 + column * spread;
+      const wave = Math.sin(column * .31 + depth * 4.1 + phase);
+      const crossWave = Math.cos(column * .19 - depth * 5 - phase * .8);
+      const y = height * (.36 + depth * .46) + (wave + crossWave * .45) * amplitude;
+      const radius = Math.max(.6, Math.min(2.8, width / 370)) * (.59 + depth * .98);
+      const hue = 224 + Math.sin(column * .14 + depth * 3 + phase * .5) * 44;
+      const alpha = .4 + depth * .55;
+
+      context.fillStyle = "hsla(" + hue + ", 100%, 70%, " + alpha + ")";
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
+  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+}
+
+function resize() {
+  cancelAnimationFrame(frame);
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  draw(reducedMotion.matches ? 0 : performance.now());
+}
+
+new ResizeObserver(resize).observe(canvas);
+reducedMotion.addEventListener("change", resize);
+resize();`,
+  },
+  {
+    id: "404-glitch",
+    title: "404 Glitch",
+    description: "ピンクと水色のグリッチが走る、404エラーページ。",
+    category: "error",
+    html: `<main class="glitch-page">
+  <h1 class="glitch-code" data-code="404" aria-label="404 ページが見つかりません">404</h1>
+  <p>PAGE NOT FOUND</p>
+</main>`,
+    css: `.glitch-page {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  color: #ffeaf6;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, #ff509212 4px 5px),
+    radial-gradient(ellipse at 50% 50%, #441127, #180b17 65%, #100711);
+}
+
+.glitch-code {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  color: #ff90cf;
+  font: 900 clamp(48px, 42vh, 150px)/.94 ui-monospace, monospace;
+  letter-spacing: -.08em;
+  text-shadow: 2px 1px #fc3189, -2px -1px #5ee8ff, 0 0 18px #f5328880;
+}
+
+.glitch-code::before, .glitch-code::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-code);
+  pointer-events: none;
+}
+
+.glitch-code::before {
+  color: #75edff;
+  clip-path: inset(33% 0 51%);
+  transform: translateX(-6px);
+  animation: glitch-shift 3.3s steps(2, end) infinite;
+}
+
+.glitch-code::after {
+  color: #ff3aa0;
+  clip-path: inset(61% 0 24%);
+  transform: translateX(7px);
+  animation: glitch-shift 4.7s steps(2, end) infinite reverse;
+}
+
+.glitch-page p {
+  margin: 12px 0 0;
+  color: #f6a1c6;
+  font: 600 9px/1.3 ui-monospace, monospace;
+  letter-spacing: .23em;
+}
+
+@keyframes glitch-shift {
+  0%, 84%, 100% { translate: 0 0; }
+  88% { translate: -5px 2px; }
+  92% { translate: 6px -2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-code::before, .glitch-code::after { animation: none; }
+}`,
+    js: "",
+  },
+  {
+    id: "glass-header",
+    title: "Glass Header",
+    description: "背景が透けるガラス風のナビゲーションヘッダー。",
+    category: "header",
+    html: `<div class="glass-stage">
+  <header class="glass-header">
+    <a class="glass-brand" href="#home" aria-label="Studio ホーム">
+      <span aria-hidden="true">✦</span> Studio
+    </a>
+    <nav aria-label="メインナビゲーション">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="glass-contact" href="#contact">Contact</a>
+  </header>
+</div>`,
+    css: `.glass-stage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: clamp(12px, 7vw, 25px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 87%, #b14ae6 0%, transparent 56%),
+    radial-gradient(ellipse at 26% 1%, #5795ff 0%, transparent 63%),
+    radial-gradient(ellipse at 78% 25%, #6844fa, #2e1a7a);
+  font: 500 10px/1.25 system-ui, sans-serif;
+}
+
+.glass-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(5px, 2vw, 15px);
+  width: min(100%, 520px);
+  padding: 11px clamp(8px, 4vw, 20px);
+  border: 1px solid #ffffff44;
+  border-radius: 11px;
+  background: #fcfaff20;
+  box-shadow: 0 10px 32px #1e16594d, inset 0 1px #ffffff30;
+  backdrop-filter: blur(16px);
+}
+
+.glass-header a {
+  color: white;
+  text-decoration: none;
+}
+
+.glass-header a:hover { text-decoration: underline; }
+.glass-header nav { display: flex; gap: clamp(5px, 3vw, 16px); }
+
+.glass-brand {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-weight: 750;
+}
+
+.glass-brand span { font-size: 14px; }
+
+.glass-contact {
+  border: 1px solid #ffffff4d;
+  border-radius: 5px;
+  padding: 5px 8px;
+  background: #ffffff26;
+}
+
+@media (min-width: 540px) {
+  .glass-stage { font-size: 14px; }
+}`,
+    js: "",
+  },
+  {
+    id: "minimal-footer",
+    title: "Minimal Footer",
+    description: "ブランド名とナビゲーションをすっきり配置したフッター。",
+    category: "footer",
+    html: `<div class="footer-stage">
+  <footer class="minimal-footer">
+    <a class="footer-brand" href="#home"><span aria-hidden="true">✦</span> Northstar</a>
+    <nav aria-label="フッターナビゲーション">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <small>© Northstar Studio</small>
+  </footer>
+</div>`,
+    css: `.footer-stage {
+  display: grid;
+  min-height: 100vh;
+  place-items: end center;
+  padding: clamp(12px, 5vw, 32px);
+  background:
+    radial-gradient(ellipse at 55% 15%, #5a4728, transparent 62%),
+    #16130f;
+}
+
+.minimal-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px 8px;
+  width: min(100%, 620px);
+  padding: 14px;
+  border-top: 1px solid #c08e4a62;
+  border-radius: 1px 1px 8px 8px;
+  background: #211b15;
+  color: #cab496;
+  font: 500 clamp(8px, 2.8vw, 14px)/1.3 system-ui, sans-serif;
+}
+
+.minimal-footer a { color: inherit; text-decoration: none; }
+.minimal-footer a:hover { text-decoration: underline; }
+
+.minimal-footer .footer-brand {
+  font-weight: 750;
+  color: #fff2db;
+  white-space: nowrap;
+}
+
+.footer-brand span { color: #ffb75b; margin-inline-end: 4px; }
+.minimal-footer nav { display: flex; gap: clamp(6px, 2.8vw, 16px); }
+
+.minimal-footer small {
+  grid-column: 1 / -1;
+  border-top: 1px solid #c08e4a30;
+  padding-top: 8px;
+  color: #ab967a;
+}`,
+    js: "",
+  },
+  {
+    id: "plasma-glow",
+    title: "Plasma Glow",
+    description: "カードの縁をブルーとパープルの光で囲むエフェクト。",
+    category: "glow",
+    html: `<div class="plasma-stage">
+  <div class="plasma-card">
+    <span aria-hidden="true">✦</span> PLASMA
+  </div>
+</div>`,
+    css: `.plasma-stage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #172a44, #0a0a1e 70%);
+}
+
+.plasma-card {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(14px, 12vh, 30px) clamp(24px, 9vw, 65px);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(125deg, #0b1728, #1e1233) padding-box,
+    linear-gradient(124deg, #5ef0f7, #5b85ff 38%, #ae6afb 70%, #fd8fda) border-box;
+  box-shadow: -8px -4px 22px #32daff40, 8px 7px 24px #d839ff4d;
+  color: #f2e8ff;
+  font: 700 clamp(10px, 4vw, 22px)/1.1 ui-monospace, monospace;
+  letter-spacing: .16em;
+}
+
+.plasma-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+  border: 4px solid transparent;
+  border-radius: 15px;
+  content: "";
+  background:
+    linear-gradient(110deg, #3cf4ff, #794aff, #ff4fbe) border-box;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: blur(3px);
+  animation: plasma-breathe 2.5s ease-in-out infinite alternate;
+}
+
+.plasma-card span {
+  color: #aff9ff;
+  text-shadow: 0 0 10px #4ce0ff;
+}
+
+@keyframes plasma-breathe {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plasma-card::before { animation: none; }
+}`,
+    js: "",
+  },
+  {
+    id: "ripple-button",
+    title: "Ripple Button",
+    description: "クリックやキー操作に反応して波紋が広がるボタン。",
+    category: "button",
+    html: `<div class="ripple-stage">
+  <button class="ripple-button" type="button">
+    <span>Try the ripple</span>
+    <span aria-hidden="true">→</span>
+  </button>
+</div>`,
+    css: `.ripple-stage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 32% 25%, #ffdbfb, transparent 58%),
+    linear-gradient(140deg, #edc5fa, #ad8be6);
+}
+
+.ripple-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid #7454ca;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: linear-gradient(145deg, #7951de, #5425bf);
+  box-shadow: 0 8px 22px #4f249b66, inset 0 1px #ffffff60;
+  color: white;
+  font: 650 12px/1.1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ripple-button:hover { background: linear-gradient(145deg, #6841cd, #4c1da9); }
+
+.ripple-button:focus-visible {
+  outline: 2px solid #4c1da9;
+  outline-offset: 4px;
+}
+
+.ripple-button .ripple {
+  position: absolute;
+  z-index: -1;
+  width: var(--diameter);
+  height: var(--diameter);
+  left: var(--x);
+  top: var(--y);
+  border-radius: 50%;
+  background: #ffe3ff87;
+  pointer-events: none;
+  animation: ripple-expand .65s ease-out forwards;
+}
+
+@keyframes ripple-expand {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}`,
+    js: `document.querySelector(".ripple-button").addEventListener("click", (event) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const button = event.currentTarget;
+  const bounds = button.getBoundingClientRect();
+  const ripple = document.createElement("span");
+  const x = event.detail ? event.clientX - bounds.left : bounds.width / 2;
+  const y = event.detail ? event.clientY - bounds.top : bounds.height / 2;
+
+  ripple.className = "ripple";
+  ripple.setAttribute("aria-hidden", "true");
+  ripple.style.setProperty("--diameter", Math.hypot(bounds.width, bounds.height) * 2 + "px");
+  ripple.style.setProperty("--x", x + "px");
+  ripple.style.setProperty("--y", y + "px");
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  button.append(ripple);
+});`,
+  },
+];

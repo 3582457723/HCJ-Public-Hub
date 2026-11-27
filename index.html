@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-storage="local">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b13">
+  <meta name="description" content="Explore, remix, and share HTML, CSS, and JavaScript effects.">
+  <title>DivLab — Web effects library</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="DivLab home">
+        <span class="brand-mark" data-icon="code"></span><span>Div<span class="brand-accent">Lab</span><span class="brand-dot">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#explore" class="nav-active">Explore</a>
+        <button type="button" data-action="playground">Playground</button>
+        <button type="button" data-action="docs">Docs</button>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="icon-button header-saved" id="saved-toggle" aria-label="Show saved snippets" aria-pressed="false" title="Saved snippets" data-icon="bookmark"></button>
+        <button type="button" class="button primary publish-button" data-action="publish" aria-label="Publish snippet"><span data-icon="plus"></span> <span>Publish<span class="publish-label"> Snippet</span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span data-icon="sparkles"></span> The web effects library</p>
+        <h1 id="hero-heading">Build something<br> <span>brilliant.</span></h1>
+        <p class="hero-description">Discover, remix, and share stunning web effects.<br class="desktop-break"> Made with HTML, CSS, and JavaScript.</p>
+        <div class="search-box">
+          <label for="search" class="sr-only">Search snippets</label>
+          <span data-icon="search"></span>
+          <input id="search" type="search" placeholder="Search effects, buttons, and more…" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-halo"></div>
+        <div class="visual-grid"></div>
+        <div class="visual-speck visual-speck-one"></div><div class="visual-speck visual-speck-two"></div><div class="visual-speck visual-speck-three"></div>
+        <div class="art-panel art-panel-back"></div>
+        <div class="art-panel art-panel-middle"></div>
+        <div class="art-panel art-panel-front">
+          <div class="art-window-bar"><i></i><i></i><i></i><span></span></div>
+          <div class="art-window-grid"></div>
+          <div class="art-orbit art-orbit-one"></div>
+          <div class="art-orbit art-orbit-two"></div>
+          <div class="art-orbit art-orbit-three"></div>
+          <div class="art-core"><span data-icon="code"></span></div>
+        </div>
+        <span class="art-tag art-tag-html"><span data-icon="code"></span> HTML</span>
+        <span class="art-tag art-tag-css"><span data-icon="layers"></span> CSS</span>
+        <span class="art-tag art-tag-js"><span data-icon="zap"></span> JS</span>
+        <span class="visual-cross cross-one">+</span><span class="visual-cross cross-two">+</span><span class="visual-cross cross-three">+</span>
+      </div>
+    </section>
+
+    <section class="collection" id="explore" aria-labelledby="collection-heading">
+      <div class="filters" id="filters" aria-label="Filter by category"></div>
+      <div class="collection-heading">
+        <div class="collection-title">
+          <h2 id="collection-heading">Explore snippets</h2>
+          <span class="results-count" id="results-count" aria-live="polite"></span>
+        </div>
+        <label class="sort-menu">
+          <span data-icon="sort"></span>
+          <span class="sr-only">Sort snippets</span>
+          <select id="sort"><option value="featured">Featured</option><option value="newest">Newest</option><option value="title">Title A–Z</option></select>
+          <span data-icon="chevron"></span>
+        </label>
+      </div>
+      <p class="collection-notice" id="collection-notice" hidden></p>
+      <div class="card-grid" id="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer shell">
+    <a class="brand footer-brand" href="./" aria-label="DivLab home"><span class="brand-mark" data-icon="code"></span><span>Div<span class="brand-accent">Lab</span><span class="brand-dot">.</span></span></a>
+    <a class="footer-link" href="https://github.com/3582457723/HCJ-Public-Hub">GitHub <span data-icon="arrow-up"></span></a>
+  </footer>
+
+  <dialog class="dialog editor-dialog" id="editor-dialog" aria-labelledby="editor-title">
+    <div class="dialog-header">
+      <div><p class="dialog-meta" id="editor-meta"></p><h2 id="editor-title">Playground</h2></div>
+      <button type="button" class="icon-button close-button" data-close aria-label="Close editor" data-icon="close"></button>
+    </div>
+    <div class="editor-body">
+      <div class="editor-code">
+        <div class="editor-top">
+          <div id="editor-tabs" class="editor-tabs" role="tablist" aria-label="Code languages">
+            <button type="button" id="tab-html" role="tab" aria-controls="panel-html" aria-selected="true" data-language="html">HTML</button>
+            <button type="button" id="tab-css" role="tab" aria-controls="panel-css" aria-selected="false" data-language="css">CSS</button>
+            <button type="button" id="tab-js" role="tab" aria-controls="panel-js" aria-selected="false" data-language="js">JavaScript</button>
+          </div>
+          <button type="button" class="icon-button" id="copy-code" aria-label="Copy active code" title="Copy active code" data-icon="copy"></button>
+        </div>
+        <div id="panel-html" role="tabpanel" aria-labelledby="tab-html"><textarea id="code-html" aria-label="HTML code" spellcheck="false"></textarea></div>
+        <div id="panel-css" role="tabpanel" aria-labelledby="tab-css" hidden><textarea id="code-css" aria-label="CSS code" spellcheck="false"></textarea></div>
+        <div id="panel-js" role="tabpanel" aria-labelledby="tab-js" hidden><textarea id="code-js" aria-label="JavaScript code" spellcheck="false"></textarea></div>
+      </div>
+      <div class="editor-preview">
+        <div class="editor-top"><span><span data-icon="eye"></span> Preview</span><button type="button" class="button small-button" id="run-code"><span data-icon="play"></span> Run</button></div>
+        <div id="preview-holder" class="preview-holder"></div>
+      </div>
+    </div>
+    <div class="dialog-actions editor-actions">
+      <button type="button" class="button secondary" id="share-snippet" hidden><span data-icon="link"></span> Share link</button>
+      <button type="button" class="button secondary" id="download-code"><span data-icon="download"></span> Download HTML</button>
+      <button type="button" class="button primary" id="publish-code"><span data-icon="plus"></span> Publish</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog publish-dialog" id="publish-dialog" aria-labelledby="publish-title">
+    <div class="dialog-header"><h2 id="publish-title">Publish snippet</h2><button type="button" class="icon-button close-button" data-close aria-label="Close publish form" data-icon="close"></button></div>
+    <form id="publish-form">
+      <div class="form-fields">
+        <p class="publish-mode-hint" id="publish-mode-hint" hidden>Saved in this browser. Anyone with your share link can open this snippet.</p>
+        <label>Title<input type="text" name="title" maxlength="64" required placeholder="e.g. Prism Button"></label>
+        <label>Category<select name="category" required id="publish-category"></select></label>
+        <label>Author <small>optional</small><input type="text" name="author" maxlength="32" placeholder="Your display name"></label>
+        <label>Description <small>optional</small><textarea name="description" maxlength="240" rows="3" placeholder="Describe what the effect does"></textarea></label>
+        <p class="form-error" id="publish-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Back to editor</button><button type="submit" class="button primary" id="submit-publish"><span data-icon="upload"></span> Publish to gallery</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog docs-dialog" id="docs-dialog" aria-labelledby="docs-title">
+    <div class="dialog-header"><h2 id="docs-title">Using DivLab</h2><button type="button" class="icon-button close-button" data-close aria-label="Close docs" data-icon="close"></button></div>
+    <div class="docs-content">
+      <h3>Explore and remix</h3><p>Open a snippet to see its HTML, CSS, and JavaScript. Edit any tab and click Run to update the preview. The copy button copies the active tab.</p>
+      <h3>Use in your project</h3><p>Download HTML to get a standalone file with all three languages together. Preview code uses an isolated frame with external resources disabled.</p>
+      <h3>Publish and share</h3><p id="docs-publication">Publish from the editor to list the current code in this site's gallery. Use Share link to send a direct link to a gallery snippet. Bookmarks are stored in your browser.</p>
+    </div>
+    <div class="dialog-actions"><button type="button" class="button primary" data-close>Done</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
