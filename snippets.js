@@ -232,17 +232,106 @@ resize();`,
   {
     id: "dotted-earth",
     title: "Dotted Earth",
-    description: "丸いドットだけで大陸と海を描く、回転する地球。",
+    description: "丸いドットで描いた地球。縮尺とY軸の回転を調整できます。",
     category: "animation",
-    html: `<canvas class="dotted-earth" role="img" aria-label="丸いドットで描かれた地球"></canvas>`,
-    css: `.dotted-earth {
-  display: block;
-  width: 100%;
+    html: `<div class="dotted-earth-stage" lang="ja">
+  <canvas class="dotted-earth" role="img" aria-label="丸いドットで描かれた地球"></canvas>
+  <div class="dotted-earth-controls">
+    <label class="earth-range">
+      <span>縮尺 <span class="earth-value" data-scale-value aria-hidden="true">1/2</span></span>
+      <input data-scale type="range" min="2" max="50" value="2" aria-valuetext="1/2">
+    </label>
+    <label class="earth-range">
+      <span>Y軸 <span class="earth-value" data-yaw-value aria-hidden="true">100°</span></span>
+      <input data-yaw type="range" min="0" max="360" value="100" aria-valuetext="100度">
+    </label>
+    <button class="earth-auto" type="button" data-auto-y aria-pressed="true">自動回転</button>
+  </div>
+</div>`,
+    css: `.dotted-earth-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   height: 100vh;
   background: #080f1e;
+}
+
+.dotted-earth {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dotted-earth-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-top: 1px solid #263d54;
+  background: #101c2d;
+  color: #dfedf8;
+  font: 12px/1.25 system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+.earth-range {
+  display: grid;
+  gap: 3px;
+}
+
+.earth-range > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 4px;
+}
+
+.earth-value {
+  color: #8eeafb;
+  font-variant-numeric: tabular-nums;
+}
+
+.earth-range input {
+  width: 100%;
+  margin: 0;
+  accent-color: #7be9f8;
+  cursor: pointer;
+}
+
+.earth-auto {
+  padding: 6px 7px;
+  border: 1px solid #40596f;
+  border-radius: 6px;
+  background: #1a2b40;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.earth-auto[aria-pressed="true"] {
+  border-color: #47a5b6;
+  background: #17414c;
+  color: #9ff1ff;
+}
+
+.dotted-earth-controls :focus-visible {
+  outline: 2px solid #9ff1ff;
+  outline-offset: 2px;
+}
+
+[data-divlab-preview="thumbnail"] .dotted-earth-controls {
+  display: none;
 }`,
-    js: `const canvas = document.querySelector(".dotted-earth");
+    js: `const stage = document.querySelector(".dotted-earth-stage");
+const canvas = stage.querySelector(".dotted-earth");
 const context = canvas.getContext("2d");
+const scaleControl = stage.querySelector("[data-scale]");
+const scaleValue = stage.querySelector("[data-scale-value]");
+const yawControl = stage.querySelector("[data-yaw]");
+const yawValue = stage.querySelector("[data-yaw-value]");
+const autoButton = stage.querySelector("[data-auto-y]");
+const thumbnail = document.documentElement.dataset.divlabPreview === "thumbnail";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
@@ -290,7 +379,6 @@ const longitudeSamples = 72;
 const viewLatitude = 14 * degree;
 const viewSin = Math.sin(viewLatitude);
 const viewCos = Math.cos(viewLatitude);
-const startLongitude = 100 * degree;
 const rotationSpeed = 12 * degree / 1000;
 const points = { ocean: [], land: [] };
 
@@ -312,17 +400,30 @@ for (const [row, mask] of land.entries()) {
   }
 }
 
-let width;
-let height;
+let width = 0;
+let height = 0;
 let frame;
-const start = performance.now();
+let yaw = yawControl.valueAsNumber * degree;
+let autoRotate = !reducedMotion.matches;
+let spinStart = performance.now();
+
+function rotationAt(time) {
+  return yaw + (autoRotate ? (time - spinStart) * rotationSpeed : 0);
+}
+
+function showYaw(degrees) {
+  yawControl.valueAsNumber = degrees;
+  yawControl.setAttribute("aria-valuetext", degrees + "度");
+  yawValue.textContent = degrees + "°";
+}
 
 function draw(time) {
-  const angle = startLongitude + (reducedMotion.matches ? 0 : (time - start) * rotationSpeed);
+  const angle = rotationAt(time);
   const cosine = Math.cos(angle);
   const sine = Math.sin(angle);
-  const globeRadius = Math.min(width, height) * .43;
-  const dotRadius = Math.max(.55, globeRadius * .018);
+  const denominator = thumbnail ? 1 : scaleControl.valueAsNumber;
+  const globeRadius = Math.min(width, height) * .43 / denominator;
+  const dotRadius = globeRadius * .018;
 
   function drawDots(group, color, size) {
     context.beginPath();
@@ -346,22 +447,60 @@ function draw(time) {
   context.clearRect(0, 0, width, height);
   drawDots(points.ocean, "#365a79", .72);
   drawDots(points.land, "#7be9f8", 1);
-  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+  if (autoRotate) {
+    if (!thumbnail) {
+      const degrees = Math.round(angle / degree) % 360;
+      if (degrees !== yawControl.valueAsNumber) showYaw(degrees);
+    }
+    frame = requestAnimationFrame(draw);
+  }
+}
+
+function redraw() {
+  cancelAnimationFrame(frame);
+  draw(performance.now());
+}
+
+function setAutoRotate(enabled) {
+  const now = performance.now();
+  yaw = rotationAt(now) % (2 * Math.PI);
+  spinStart = now;
+  autoRotate = enabled;
+  autoButton.setAttribute("aria-pressed", String(enabled));
+  redraw();
 }
 
 function resize() {
-  cancelAnimationFrame(frame);
   width = canvas.clientWidth;
   height = canvas.clientHeight;
   const ratio = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  draw(performance.now());
+  redraw();
 }
 
+scaleControl.addEventListener("input", () => {
+  const label = "1/" + scaleControl.value;
+  scaleValue.textContent = label;
+  scaleControl.setAttribute("aria-valuetext", label);
+  redraw();
+});
+yawControl.addEventListener("input", () => {
+  const degrees = yawControl.valueAsNumber;
+  yaw = degrees * degree;
+  autoRotate = false;
+  autoButton.setAttribute("aria-pressed", "false");
+  showYaw(degrees);
+  redraw();
+});
+autoButton.addEventListener("click", () => setAutoRotate(!autoRotate));
+autoButton.setAttribute("aria-pressed", String(autoRotate));
+reducedMotion.addEventListener("change", (event) => {
+  if (event.matches && autoRotate) setAutoRotate(false);
+});
 new ResizeObserver(resize).observe(canvas);
-reducedMotion.addEventListener("change", resize);`,
+resize();`,
   },
   {
     id: "404-glitch",

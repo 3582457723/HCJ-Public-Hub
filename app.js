@@ -143,15 +143,16 @@ function makeIcon(name) {
   return element;
 }
 
-function buildDocument(code, isolated) {
+function buildDocument(code, isolated, thumbnail = false) {
   const css = code.css.replace(/<(?=\/style)/gi, '\\3C ');
   const script = JSON.stringify(code.js).replaceAll('<', '\\u003c');
+  const previewAttribute = thumbnail ? ' data-divlab-preview="thumbnail"' : '';
   const policy = isolated
     ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; form-action \'none\'; base-uri \'none\'">'
     : '';
   const defaults = '*, *::before, *::after { box-sizing: border-box; } body { margin: 0; }\n';
   const reducedMotion = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }';
-  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' + policy +
+  return '<!doctype html>\n<html lang="en"' + previewAttribute + '>\n<head>\n<meta charset="utf-8">\n' + policy +
     '\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<style>\n' +
     defaults + css + '\n' + reducedMotion + '\n</style>\n</head>\n<body>\n' + code.html +
     '\n<script>\n{ const script = document.createElement("script"); script.textContent = ' + script +
@@ -168,7 +169,7 @@ function makePreview(code, title, thumbnail = false) {
     frame.setAttribute('aria-hidden', 'true');
     frame.loading = 'lazy';
   }
-  frame.srcdoc = buildDocument(code, true);
+  frame.srcdoc = buildDocument(code, true, thumbnail);
   return frame;
 }
 
