@@ -1,43 +1,3 @@
-const earthLandData = `// Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
-// Each row runs west to east in 5° steps from 180°W. Rows start at 85°N.
-const land = [
-  "000000000000000000",
-  "00007dff80c0010000",
-  "0002f87f000083e0a0",
-  "0f275e3f00603ffff0",
-  "dffff630c1a7ffffff",
-  "0effc700033fffffe4",
-  "003ff780107fffff08",
-  "000ffe0007ffffff80",
-  "000fff000fddffff00",
-  "000ffc0018bdfff480",
-  "000ff8001e4ffff100",
-  "0007f0001ffdfff800",
-  "000180003fef3ff000",
-  "0001a4007ff71de000",
-  "000030007ffe18c000",
-  "000017003ffe004000",
-  "000007c003fc001000",
-  "00000fc003f800b800",
-  "00000ff801f00048c0",
-  "000007f801f0000820",
-  "000007f801fa000740",
-  "000003f001e4000fc0",
-  "000003e001e4001fe0",
-  "000003c000e0001fe0",
-  "0000038000000000e0",
-  "000003000000000001",
-  "000002000000000002",
-  "000006000000000000",
-  "000002000000000000",
-  "000000000000000000",
-  "000000000000000000",
-  "0000030000bfdffff0",
-  "007fff007ffffffffc",
-  "01fff8b1fffffffff8",
-  "f0ffffffffffffffff",
-];`;
-
 export const snippets = [
   {
     id: "aurora-gradient",
@@ -374,7 +334,45 @@ const autoButton = stage.querySelector("[data-auto-y]");
 const thumbnail = document.documentElement.dataset.divlabPreview === "thumbnail";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-${earthLandData}
+// Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
+// Each row runs west to east in 5° steps from 180°W. Rows start at 85°N.
+const land = [
+  "000000000000000000",
+  "00007dff80c0010000",
+  "0002f87f000083e0a0",
+  "0f275e3f00603ffff0",
+  "dffff630c1a7ffffff",
+  "0effc700033fffffe4",
+  "003ff780107fffff08",
+  "000ffe0007ffffff80",
+  "000fff000fddffff00",
+  "000ffc0018bdfff480",
+  "000ff8001e4ffff100",
+  "0007f0001ffdfff800",
+  "000180003fef3ff000",
+  "0001a4007ff71de000",
+  "000030007ffe18c000",
+  "000017003ffe004000",
+  "000007c003fc001000",
+  "00000fc003f800b800",
+  "00000ff801f00048c0",
+  "000007f801f0000820",
+  "000007f801fa000740",
+  "000003f001e4000fc0",
+  "000003e001e4001fe0",
+  "000003c000e0001fe0",
+  "0000038000000000e0",
+  "000003000000000001",
+  "000002000000000002",
+  "000006000000000000",
+  "000002000000000000",
+  "000000000000000000",
+  "000000000000000000",
+  "0000030000bfdffff0",
+  "007fff007ffffffffc",
+  "01fff8b1fffffffff8",
+  "f0ffffffffffffffff",
+];
 
 const degree = Math.PI / 180;
 const longitudeSamples = 72;
@@ -507,7 +505,7 @@ resize();`,
   {
     id: "digital-earth",
     title: "Digital Earth",
-    description: "光る緯線・経線とスキャンラインを重ねた、回転するデジタル地球。",
+    description: "細かな陸地タイルがほのかに明滅する、12 FPSのデジタル地球。",
     category: "animation",
     html: `<canvas class="digital-earth" role="img" aria-label="デジタルの光で描かれた地球" lang="ja"></canvas>`,
     css: `.digital-earth {
@@ -523,13 +521,90 @@ resize();`,
 const context = canvas.getContext("2d");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-${earthLandData}
+// Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
+// The 2.5° grid starts at 87.5°N, 180°W. Each hex digit covers four samples.
+const land = [
+  "000000000000000000000000000000000000",
+  "000000000000000000000000000000000000",
+  "0000000003ff03ff00000000000000000000",
+  "000000003ff3ffff8000e000000300000000",
+  "000000400787ffff80034000000020000000",
+  "0000001cbf807fff00000001801ffc00d800",
+  "000003fce7401fff000000060e7ffff0e000",
+  "01fe0c3f33f81ffe000078001fffffffff00",
+  "c1fffffffb1e1fe00003ffafffffffffffff",
+  "a3fffffffe7c0f01e0079d7fffffffffffff",
+  "03fffffff1440e00001f7ffffffffffffffe",
+  "01e8ffffe03a0000001f0ffffffffffffc60",
+  "00501fffe03f0000030e7fffffffffff01c0",
+  "01000fffff7f800007007ffffffffffe0180",
+  "000007ffff7fc00005bfffffffffffffc100",
+  "000005fffffc4000007fffffffffffffc000",
+  "000000fffff6200001ffffffffffffff4000",
+  "000001ffffff000000fbf3e7fffffffe4000",
+  "000001fffff0000007c4f073fffffff8c000",
+  "000001ffffe000000780dff3ffffff708000",
+  "000001ffffc0000007025ff3ffffff108000",
+  "000000ffffc0000003f825ffffffff170000",
+  "0000003fff00000007fc43ffffffff800000",
+  "0000003ffb00000007fffff7ffffff800000",
+  "0000001fc10000001ffffdf3ffffff800000",
+  "00000007800000001ffffdfa1fffff000000",
+  "00000003808000003ffffeff0ffffc000000",
+  "00000003cc6000003ffffe7f03e3e8000000",
+  "00000000f80000003fffff7e03c3e0000000",
+  "000000001e0000003fffffb80380f0000000",
+  "00000000020000003fffffc00380f0200000",
+  "00000000023f00001ffffff8010020000000",
+  "00000000007f80001ffffff0008080600000",
+  "00000000003ff000051ffff0000143000000",
+  "00000000007ff000000fffe00000c7000000",
+  "0000000000fff000000fffc00000ce800000",
+  "00000000007ffe00000fff80000066818000",
+  "0000000000ffffc00007ff00000020c1e000",
+  "00000000007fffe00003ff0000001c00e000",
+  "00000000007fffc00003ff00000000800800",
+  "00000000003fff800003ff80000000064000",
+  "00000000003fff800007ff980000003e6000",
+  "00000000000fff800007ff300000007f6000",
+  "00000000000fff000003fc30000000fff000",
+  "00000000000fff000003fe30000003fff800",
+  "00000000000ff8000003fc20000003fffc00",
+  "00000000000ff8000001fc00000003fffc00",
+  "00000000000ff0000001f800000003fffc00",
+  "00000000000ff0000000f000000001e3f800",
+  "00000000000f80000000000000000101f800",
+  "00000000001fc00000000000000000007002",
+  "00000000001f000000000000000000000002",
+  "00000000001e000000000000000000001004",
+  "00000000001c000000000000000000000018",
+  "00000000001c000000000000000000000000",
+  "000000000038000000000000000000000000",
+  "000000000018000000000000000000000000",
+  "00000000000c000000000000000000000000",
+  "000000000000000000000000000000000000",
+  "000000000000000000000000000000000000",
+  "000000000000000000000000000000000000",
+  "000000000001000000000000000000000000",
+  "00000000000400000000000f807fffffe000",
+  "00000000000e000000018ffff3ffffffff00",
+  "00000000000300001ffffffffffffffffff8",
+  "00007ffafffe00003fffffffffffffffffe0",
+  "007fffffffe0000fffffffffffffffffffc0",
+  "0003ffffffc08e07ffffffffffffffffff80",
+  "001fffffffff9fffffffffffffffffffffc0",
+  "fe01ffffffffffffffffffffffffffffffff",
+  "ffffffffffffffffffffffffffffffffffff",
+];
 
 const radians = Math.PI / 180;
 const turn = Math.PI * 2;
 const tiltSin = Math.sin(13 * radians);
 const tiltCos = Math.cos(13 * radians);
+const frameDuration = 1000 / 12;
 const timeOrigin = performance.now();
+const landStep = 2.5;
+const longitudeSamples = 360 / landStep;
 
 function spherePoint(latitude, longitude) {
   const ring = Math.cos(latitude * radians);
@@ -541,35 +616,43 @@ function spherePoint(latitude, longitude) {
 }
 
 const grid = [];
-for (let latitude = -75; latitude <= 75; latitude += 15) {
+for (let latitude = -80; latitude <= 80; latitude += 10) {
   const line = [];
-  for (let longitude = -180; longitude <= 180; longitude += 5) {
+  for (let longitude = -180; longitude <= 180; longitude += landStep) {
     line.push(spherePoint(latitude, longitude));
   }
   grid.push(line);
 }
-for (let longitude = -180; longitude < 180; longitude += 20) {
+for (let longitude = -180; longitude < 180; longitude += 10) {
   const line = [];
-  for (let latitude = -90; latitude <= 90; latitude += 5) {
+  for (let latitude = -90; latitude <= 90; latitude += landStep) {
     line.push(spherePoint(latitude, longitude));
   }
   grid.push(line);
 }
 
-const landTiles = [[], [], []];
+const tileColors = ["#419db9", "#55bbd0", "#78dae8"];
+const pulseGroups = 8;
+const landTiles = Array.from({ length: tileColors.length + pulseGroups }, () => []);
+const halfTile = landStep * .44;
 for (const [row, mask] of land.entries()) {
-  const latitude = 85 - row * 5;
-  for (let column = 0; column < 72; column++) {
+  const latitude = 90 - landStep * (row + 1);
+  for (let column = 0; column < longitudeSamples; column++) {
     const bits = Number.parseInt(mask[Math.floor(column / 4)], 16);
     if (!(bits & (8 >> (column % 4)))) continue;
 
-    const longitude = column * 5 - 180;
-    const edges = { south: latitude - 2.18, north: latitude + 2.18 };
-    landTiles[(row + column * 2) % 3].push([
-      spherePoint(edges.south, longitude - 2.18),
-      spherePoint(edges.north, longitude - 2.18),
-      spherePoint(edges.north, longitude + 2.18),
-      spherePoint(edges.south, longitude + 2.18),
+    const longitude = column * landStep - 180;
+    const south = latitude - halfTile;
+    const north = latitude + halfTile;
+    const seed = (row * 73 + column * 59 + row * column * 11) % 313;
+    const group = seed % 6 === 0
+      ? tileColors.length + (seed / 6) % pulseGroups
+      : seed % tileColors.length;
+    landTiles[group].push([
+      spherePoint(south, longitude - halfTile),
+      spherePoint(north, longitude - halfTile),
+      spherePoint(north, longitude + halfTile),
+      spherePoint(south, longitude + halfTile),
     ]);
   }
 }
@@ -579,6 +662,7 @@ let height;
 let radius;
 let globeFill;
 let frame;
+let lastTick = -1;
 
 function drawReticle(elapsed) {
   context.lineWidth = .8;
@@ -589,9 +673,9 @@ function drawReticle(elapsed) {
   context.stroke();
   context.setLineDash([]);
 
-  for (let tick = 0; tick < 32; tick++) {
-    const angle = tick * turn / 32;
-    const inner = radius * (tick % 8 === 0 ? 1.15 : 1.18);
+  for (let tick = 0; tick < 48; tick++) {
+    const angle = tick * turn / 48;
+    const inner = radius * (tick % 12 === 0 ? 1.15 : 1.18);
     context.beginPath();
     context.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
     context.lineTo(Math.cos(angle) * radius * 1.22, Math.sin(angle) * radius * 1.22);
@@ -617,8 +701,7 @@ function drawReticle(elapsed) {
   context.restore();
 }
 
-function drawTiles(project) {
-  const colors = ["#46a7c4", "#5ac7db", "#8ae7ef"];
+function drawTiles(project, elapsed) {
   for (const [group, tiles] of landTiles.entries()) {
     context.beginPath();
     for (const tile of tiles) {
@@ -628,9 +711,12 @@ function drawTiles(project) {
       for (const corner of corners.slice(1)) context.lineTo(corner.x, corner.y);
       context.closePath();
     }
-    context.fillStyle = colors[group];
+    const pulse = group - tileColors.length;
+    context.fillStyle = tileColors[group] ?? "#67cbd9";
+    context.globalAlpha = pulse < 0 ? 1 : .91 + .08 * Math.sin(elapsed * .004 + pulse * turn / pulseGroups);
     context.fill();
   }
+  context.globalAlpha = 1;
 }
 
 function drawGrid(project) {
@@ -648,8 +734,8 @@ function drawGrid(project) {
       drawing = true;
     }
   }
-  context.lineWidth = Math.max(.55, radius * .006);
-  context.strokeStyle = "#62d7f46b";
+  context.lineWidth = Math.max(.42, radius * .0045);
+  context.strokeStyle = "#62d7f45c";
   context.stroke();
 }
 
@@ -664,8 +750,7 @@ function drawScan(elapsed) {
   context.fillRect(-radius, y - height, radius * 2, height + 1);
 }
 
-function draw(time) {
-  const elapsed = reducedMotion.matches ? 0 : time - timeOrigin;
+function draw(elapsed) {
   const yaw = 18 * radians + elapsed * .00024;
   const cosine = Math.cos(yaw);
   const sine = Math.sin(yaw);
@@ -688,7 +773,7 @@ function draw(time) {
   context.fillStyle = globeFill;
   context.fill();
   context.clip();
-  drawTiles(project);
+  drawTiles(project, elapsed);
   drawGrid(project);
   drawScan(elapsed);
   context.restore();
@@ -701,8 +786,15 @@ function draw(time) {
   context.shadowBlur = radius * .095;
   context.stroke();
   context.shadowBlur = 0;
+}
 
-  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+function animate(time) {
+  const tick = Math.max(0, Math.floor((time - timeOrigin) / frameDuration));
+  if (tick !== lastTick) {
+    draw(tick * frameDuration);
+    lastTick = tick;
+  }
+  frame = requestAnimationFrame(animate);
 }
 
 function resize() {
@@ -719,7 +811,12 @@ function resize() {
   globeFill.addColorStop(0, "#123d57");
   globeFill.addColorStop(.72, "#0a2439");
   globeFill.addColorStop(1, "#061724");
-  draw(performance.now());
+  if (reducedMotion.matches) {
+    draw(0);
+    return;
+  }
+  lastTick = -1;
+  animate(performance.now());
 }
 
 new ResizeObserver(resize).observe(canvas);
