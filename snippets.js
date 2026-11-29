@@ -1,3 +1,43 @@
+const earthLandData = `// Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
+// Each row runs west to east in 5° steps from 180°W. Rows start at 85°N.
+const land = [
+  "000000000000000000",
+  "00007dff80c0010000",
+  "0002f87f000083e0a0",
+  "0f275e3f00603ffff0",
+  "dffff630c1a7ffffff",
+  "0effc700033fffffe4",
+  "003ff780107fffff08",
+  "000ffe0007ffffff80",
+  "000fff000fddffff00",
+  "000ffc0018bdfff480",
+  "000ff8001e4ffff100",
+  "0007f0001ffdfff800",
+  "000180003fef3ff000",
+  "0001a4007ff71de000",
+  "000030007ffe18c000",
+  "000017003ffe004000",
+  "000007c003fc001000",
+  "00000fc003f800b800",
+  "00000ff801f00048c0",
+  "000007f801f0000820",
+  "000007f801fa000740",
+  "000003f001e4000fc0",
+  "000003e001e4001fe0",
+  "000003c000e0001fe0",
+  "0000038000000000e0",
+  "000003000000000001",
+  "000002000000000002",
+  "000006000000000000",
+  "000002000000000000",
+  "000000000000000000",
+  "000000000000000000",
+  "0000030000bfdffff0",
+  "007fff007ffffffffc",
+  "01fff8b1fffffffff8",
+  "f0ffffffffffffffff",
+];`;
+
 export const snippets = [
   {
     id: "aurora-gradient",
@@ -334,45 +374,7 @@ const autoButton = stage.querySelector("[data-auto-y]");
 const thumbnail = document.documentElement.dataset.divlabPreview === "thumbnail";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
-// Each row runs west to east in 5° steps from 180°W. Rows start at 85°N.
-const land = [
-  "000000000000000000",
-  "00007dff80c0010000",
-  "0002f87f000083e0a0",
-  "0f275e3f00603ffff0",
-  "dffff630c1a7ffffff",
-  "0effc700033fffffe4",
-  "003ff780107fffff08",
-  "000ffe0007ffffff80",
-  "000fff000fddffff00",
-  "000ffc0018bdfff480",
-  "000ff8001e4ffff100",
-  "0007f0001ffdfff800",
-  "000180003fef3ff000",
-  "0001a4007ff71de000",
-  "000030007ffe18c000",
-  "000017003ffe004000",
-  "000007c003fc001000",
-  "00000fc003f800b800",
-  "00000ff801f00048c0",
-  "000007f801f0000820",
-  "000007f801fa000740",
-  "000003f001e4000fc0",
-  "000003e001e4001fe0",
-  "000003c000e0001fe0",
-  "0000038000000000e0",
-  "000003000000000001",
-  "000002000000000002",
-  "000006000000000000",
-  "000002000000000000",
-  "000000000000000000",
-  "000000000000000000",
-  "0000030000bfdffff0",
-  "007fff007ffffffffc",
-  "01fff8b1fffffffff8",
-  "f0ffffffffffffffff",
-];
+${earthLandData}
 
 const degree = Math.PI / 180;
 const longitudeSamples = 72;
@@ -500,6 +502,228 @@ reducedMotion.addEventListener("change", (event) => {
   if (event.matches && autoRotate) setAutoRotate(false);
 });
 new ResizeObserver(resize).observe(canvas);
+resize();`,
+  },
+  {
+    id: "digital-earth",
+    title: "Digital Earth",
+    description: "光る緯線・経線とスキャンラインを重ねた、回転するデジタル地球。",
+    category: "animation",
+    html: `<canvas class="digital-earth" role="img" aria-label="デジタルの光で描かれた地球" lang="ja"></canvas>`,
+    css: `.digital-earth {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  background:
+    linear-gradient(#63d4f410 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, #63d4f410 1px, transparent 1px) center / 24px 24px,
+    radial-gradient(ellipse at 50% 48%, #112d42, #071323 65%, #050a13);
+}`,
+    js: `const canvas = document.querySelector(".digital-earth");
+const context = canvas.getContext("2d");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+${earthLandData}
+
+const radians = Math.PI / 180;
+const turn = Math.PI * 2;
+const tiltSin = Math.sin(13 * radians);
+const tiltCos = Math.cos(13 * radians);
+const timeOrigin = performance.now();
+
+function spherePoint(latitude, longitude) {
+  const ring = Math.cos(latitude * radians);
+  return {
+    x: ring * Math.sin(longitude * radians),
+    y: Math.sin(latitude * radians),
+    z: ring * Math.cos(longitude * radians),
+  };
+}
+
+const grid = [];
+for (let latitude = -75; latitude <= 75; latitude += 15) {
+  const line = [];
+  for (let longitude = -180; longitude <= 180; longitude += 5) {
+    line.push(spherePoint(latitude, longitude));
+  }
+  grid.push(line);
+}
+for (let longitude = -180; longitude < 180; longitude += 20) {
+  const line = [];
+  for (let latitude = -90; latitude <= 90; latitude += 5) {
+    line.push(spherePoint(latitude, longitude));
+  }
+  grid.push(line);
+}
+
+const landTiles = [[], [], []];
+for (const [row, mask] of land.entries()) {
+  const latitude = 85 - row * 5;
+  for (let column = 0; column < 72; column++) {
+    const bits = Number.parseInt(mask[Math.floor(column / 4)], 16);
+    if (!(bits & (8 >> (column % 4)))) continue;
+
+    const longitude = column * 5 - 180;
+    const edges = { south: latitude - 2.18, north: latitude + 2.18 };
+    landTiles[(row + column * 2) % 3].push([
+      spherePoint(edges.south, longitude - 2.18),
+      spherePoint(edges.north, longitude - 2.18),
+      spherePoint(edges.north, longitude + 2.18),
+      spherePoint(edges.south, longitude + 2.18),
+    ]);
+  }
+}
+
+let width;
+let height;
+let radius;
+let globeFill;
+let frame;
+
+function drawReticle(elapsed) {
+  context.lineWidth = .8;
+  context.strokeStyle = "#4291a669";
+  context.setLineDash([2, 5]);
+  context.beginPath();
+  context.arc(0, 0, radius * 1.13, 0, turn);
+  context.stroke();
+  context.setLineDash([]);
+
+  for (let tick = 0; tick < 32; tick++) {
+    const angle = tick * turn / 32;
+    const inner = radius * (tick % 8 === 0 ? 1.15 : 1.18);
+    context.beginPath();
+    context.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+    context.lineTo(Math.cos(angle) * radius * 1.22, Math.sin(angle) * radius * 1.22);
+    context.stroke();
+  }
+
+  context.save();
+  context.rotate(-22 * radians);
+  const orbitWidth = radius * 1.42;
+  const orbitHeight = radius * .39;
+  context.strokeStyle = "#51bbd58a";
+  context.beginPath();
+  context.ellipse(0, 0, orbitWidth, orbitHeight, 0, 0, turn);
+  context.stroke();
+  const markerAngle = elapsed * .00065 + .18;
+  context.fillStyle = "#aaf6e0";
+  context.shadowColor = "#5af4de";
+  context.shadowBlur = 10;
+  context.beginPath();
+  context.arc(Math.cos(markerAngle) * orbitWidth, Math.sin(markerAngle) * orbitHeight,
+    Math.max(1.5, radius * .025), 0, turn);
+  context.fill();
+  context.restore();
+}
+
+function drawTiles(project) {
+  const colors = ["#46a7c4", "#5ac7db", "#8ae7ef"];
+  for (const [group, tiles] of landTiles.entries()) {
+    context.beginPath();
+    for (const tile of tiles) {
+      const corners = tile.map(project);
+      if (corners.some((corner) => corner.depth <= 0)) continue;
+      context.moveTo(corners[0].x, corners[0].y);
+      for (const corner of corners.slice(1)) context.lineTo(corner.x, corner.y);
+      context.closePath();
+    }
+    context.fillStyle = colors[group];
+    context.fill();
+  }
+}
+
+function drawGrid(project) {
+  context.beginPath();
+  for (const line of grid) {
+    let drawing = false;
+    for (const point of line) {
+      const { x, y, depth } = project(point);
+      if (depth < 0) {
+        drawing = false;
+        continue;
+      }
+      if (drawing) context.lineTo(x, y);
+      else context.moveTo(x, y);
+      drawing = true;
+    }
+  }
+  context.lineWidth = Math.max(.55, radius * .006);
+  context.strokeStyle = "#62d7f46b";
+  context.stroke();
+}
+
+function drawScan(elapsed) {
+  const height = Math.max(8, radius * .27);
+  const y = radius * (2 * ((elapsed * .00027 + .4) % 1) - 1);
+  const light = context.createLinearGradient(0, y - height, 0, y + 1);
+  light.addColorStop(0, "#65fff400");
+  light.addColorStop(.9, "#65fff465");
+  light.addColorStop(1, "#affffcbe");
+  context.fillStyle = light;
+  context.fillRect(-radius, y - height, radius * 2, height + 1);
+}
+
+function draw(time) {
+  const elapsed = reducedMotion.matches ? 0 : time - timeOrigin;
+  const yaw = 18 * radians + elapsed * .00024;
+  const cosine = Math.cos(yaw);
+  const sine = Math.sin(yaw);
+
+  function project(point) {
+    const forward = point.z * cosine + point.x * sine;
+    return {
+      x: (point.x * cosine - point.z * sine) * radius,
+      y: (forward * tiltSin - point.y * tiltCos) * radius,
+      depth: forward * tiltCos + point.y * tiltSin,
+    };
+  }
+
+  context.clearRect(-width / 2, -height / 2, width, height);
+  drawReticle(elapsed);
+
+  context.save();
+  context.beginPath();
+  context.arc(0, 0, radius, 0, turn);
+  context.fillStyle = globeFill;
+  context.fill();
+  context.clip();
+  drawTiles(project);
+  drawGrid(project);
+  drawScan(elapsed);
+  context.restore();
+
+  context.beginPath();
+  context.arc(0, 0, radius, 0, turn);
+  context.lineWidth = Math.max(1, radius * .012);
+  context.strokeStyle = "#7feaff";
+  context.shadowColor = "#2ed5ff";
+  context.shadowBlur = radius * .095;
+  context.stroke();
+  context.shadowBlur = 0;
+
+  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+}
+
+function resize() {
+  cancelAnimationFrame(frame);
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  context.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height / 2);
+  radius = Math.min(width * .34, height * .388);
+  globeFill = context.createRadialGradient(-radius * .34, -radius * .44, 0, 0, 0, radius);
+  globeFill.addColorStop(0, "#123d57");
+  globeFill.addColorStop(.72, "#0a2439");
+  globeFill.addColorStop(1, "#061724");
+  draw(performance.now());
+}
+
+new ResizeObserver(resize).observe(canvas);
+reducedMotion.addEventListener("change", resize);
 resize();`,
   },
   {
