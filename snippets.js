@@ -230,6 +230,140 @@ reducedMotion.addEventListener("change", resize);
 resize();`,
   },
   {
+    id: "dotted-earth",
+    title: "Dotted Earth",
+    description: "丸いドットだけで大陸と海を描く、回転する地球。",
+    category: "animation",
+    html: `<canvas class="dotted-earth" role="img" aria-label="丸いドットで描かれた地球"></canvas>`,
+    css: `.dotted-earth {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  background: #080f1e;
+}`,
+    js: `const canvas = document.querySelector(".dotted-earth");
+const context = canvas.getContext("2d");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Natural Earth 1:110m land polygons, public domain (naturalearthdata.com).
+// Each row runs west to east in 5° steps from 180°W. Rows start at 85°N.
+const land = [
+  "000000000000000000",
+  "00007dff80c0010000",
+  "0002f87f000083e0a0",
+  "0f275e3f00603ffff0",
+  "dffff630c1a7ffffff",
+  "0effc700033fffffe4",
+  "003ff780107fffff08",
+  "000ffe0007ffffff80",
+  "000fff000fddffff00",
+  "000ffc0018bdfff480",
+  "000ff8001e4ffff100",
+  "0007f0001ffdfff800",
+  "000180003fef3ff000",
+  "0001a4007ff71de000",
+  "000030007ffe18c000",
+  "000017003ffe004000",
+  "000007c003fc001000",
+  "00000fc003f800b800",
+  "00000ff801f00048c0",
+  "000007f801f0000820",
+  "000007f801fa000740",
+  "000003f001e4000fc0",
+  "000003e001e4001fe0",
+  "000003c000e0001fe0",
+  "0000038000000000e0",
+  "000003000000000001",
+  "000002000000000002",
+  "000006000000000000",
+  "000002000000000000",
+  "000000000000000000",
+  "000000000000000000",
+  "0000030000bfdffff0",
+  "007fff007ffffffffc",
+  "01fff8b1fffffffff8",
+  "f0ffffffffffffffff",
+];
+
+const degree = Math.PI / 180;
+const longitudeSamples = 72;
+const viewLatitude = 14 * degree;
+const viewSin = Math.sin(viewLatitude);
+const viewCos = Math.cos(viewLatitude);
+const startLongitude = 100 * degree;
+const rotationSpeed = 12 * degree / 1000;
+const points = { ocean: [], land: [] };
+
+for (const [row, mask] of land.entries()) {
+  const latitude = (85 - row * 5) * degree;
+  const ringRadius = Math.cos(latitude);
+  const count = Math.max(4, Math.round(longitudeSamples * ringRadius));
+
+  for (let index = 0; index < count; index++) {
+    const column = Math.round(index * longitudeSamples / count) % longitudeSamples;
+    const nibble = Number.parseInt(mask[Math.floor(column / 4)], 16);
+    const isLand = (nibble & (8 >> (column % 4))) !== 0;
+    const longitude = index / count * Math.PI * 2 - Math.PI;
+    (isLand ? points.land : points.ocean).push({
+      x: ringRadius * Math.sin(longitude),
+      y: Math.sin(latitude),
+      z: ringRadius * Math.cos(longitude),
+    });
+  }
+}
+
+let width;
+let height;
+let frame;
+const start = performance.now();
+
+function draw(time) {
+  const angle = startLongitude + (reducedMotion.matches ? 0 : (time - start) * rotationSpeed);
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+  const globeRadius = Math.min(width, height) * .43;
+  const dotRadius = Math.max(.55, globeRadius * .018);
+
+  function drawDots(group, color, size) {
+    context.beginPath();
+    for (const point of group) {
+      const horizontal = point.x * cosine - point.z * sine;
+      const forward = point.z * cosine + point.x * sine;
+      const depth = forward * viewCos + point.y * viewSin;
+      if (depth <= 0) continue;
+
+      const vertical = point.y * viewCos - forward * viewSin;
+      const x = width / 2 + horizontal * globeRadius;
+      const y = height / 2 - vertical * globeRadius;
+      const radius = size * dotRadius * (.4 + .6 * Math.sqrt(depth));
+      context.moveTo(x + radius, y);
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    context.fillStyle = color;
+    context.fill();
+  }
+
+  context.clearRect(0, 0, width, height);
+  drawDots(points.ocean, "#365a79", .72);
+  drawDots(points.land, "#7be9f8", 1);
+  if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
+}
+
+function resize() {
+  cancelAnimationFrame(frame);
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  draw(performance.now());
+}
+
+new ResizeObserver(resize).observe(canvas);
+reducedMotion.addEventListener("change", resize);`,
+  },
+  {
     id: "404-glitch",
     title: "404 Glitch",
     description: "ピンクと水色のグリッチが走る、404エラーページ。",
